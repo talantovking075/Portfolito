@@ -1,64 +1,37 @@
 "use client";
 import { ArrowUpRight } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { cx } from "@/lib/format";
 import { PlateLink } from "./plate-link";
 
 export interface ShowcaseItem {
   slug: string;
   name: string;
-  category: string;
   categoryLabel: string;
   statusLabel: string;
   summary: string;
   href: string;
+  live: { href: string; label: string };
   deep: string;
   cover: ReactNode;
 }
 
 interface ProjectShowcaseProps {
   items: ShowcaseItem[];
-  filters: { id: string; label: string }[];
-  labels: { all: string; filter: string; view: string };
+  labels: { view: string; newTab: string };
 }
 
 /** Projects as a row of standing slabs: the one under the cursor or focus opens up. */
-export function ProjectShowcase({ items, filters, labels }: ProjectShowcaseProps) {
-  const [filter, setFilter] = useState<string | null>(null);
+export function ProjectShowcase({ items, labels }: ProjectShowcaseProps) {
   const [active, setActive] = useState(items[0]?.slug);
 
-  const choose = (next: string | null) => {
-    setFilter(next);
-    const first = items.find((item) => !next || item.category === next);
-    setActive(first?.slug);
-  };
-
   return (
-    <>
-      <div role="group" aria-label={labels.filter} className="mb-7 flex flex-wrap gap-2">
-        {[{ id: null, label: labels.all }, ...filters].map((option) => (
-          <button
-            key={option.id ?? "all"}
-            type="button"
-            aria-pressed={filter === option.id}
-            onClick={() => choose(option.id)}
-            className={cx("choice font-medium", filter === option.id && "bg-fg text-bg shadow-none!")}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-
       <ul className="slabs">
-        {items.map((item, i) => {
-          const hidden = !!filter && item.category !== filter;
-          return (
+        {items.map((item, i) => (
             <li
               key={item.slug}
               className="slab text-white"
               style={{ "--i": i, backgroundColor: item.deep } as CSSProperties}
-              data-active={active === item.slug && !hidden ? "" : undefined}
-              data-hidden={hidden ? "" : undefined}
+              data-active={active === item.slug ? "" : undefined}
               onPointerMove={(event) => {
                 // Scrolling can slide a slab under a resting cursor; only real movement counts.
                 if (event.pointerType === "mouse" && (event.movementX || event.movementY)) setActive(item.slug);
@@ -80,16 +53,22 @@ export function ProjectShowcase({ items, filters, labels }: ProjectShowcaseProps
                 </p>
                 <h3 className="display mt-2 text-6xl lg:text-8xl">{item.name}</h3>
                 <p className="mt-3 max-w-md text-pretty text-white/90">{item.summary}</p>
-                <PlateLink href={item.href} className="mt-6">
-                  {labels.view}
-                  <span className="sr-only">: {item.name}</span>
-                  <ArrowUpRight className="size-5" aria-hidden="true" />
-                </PlateLink>
+                <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4">
+                  <PlateLink href={item.href}>
+                    {labels.view}
+                    <span className="sr-only">: {item.name}</span>
+                  </PlateLink>
+                  <a href={item.live.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 py-2 font-semibold underline decoration-white/45 underline-offset-4 hover:decoration-white">
+                    {item.live.label}
+                    <span className="sr-only">
+                      : {item.name} ({labels.newTab})
+                    </span>
+                    <ArrowUpRight className="size-5" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
             </li>
-          );
-        })}
+        ))}
       </ul>
-    </>
   );
 }

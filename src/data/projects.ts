@@ -1,220 +1,182 @@
-import type { Localized } from "@/i18n/config";
+import { locales, type Localized } from "@/i18n/config";
 
 /**
- * Every project lives in this file. To publish more about one:
- *  - set `githubUrl` / `liveUrl` and the matching buttons appear;
- *  - set `image` to a file in /public/projects and it replaces the cover art;
- *  - fill `technologies` and move `status` on once they are confirmed.
+ * Every project lives in this file. Pictures are in /public/projects and show the real
+ * product: SAVDOCHI running with its own demo accounts, and the messages FUZZY PAY
+ * really sends, recorded in a test run.
  */
 
-export const projectCategories = ["telegram", "commerce", "platform", "website"] as const;
+export const projectCategories = ["telegram", "platform"] as const;
 export type ProjectCategory = (typeof projectCategories)[number];
 
-/** "details-pending" means the owner has not confirmed the state publicly yet. */
-export type ProjectStatus = "completed" | "in-development" | "concept" | "details-pending";
+export type ProjectStatus = "live" | "published";
 
-/** Which generated cover composition to draw (see components/project-cover). */
-export type CoverKind = "chat" | "market" | "drape" | "ledger" | "stride" | "gallery" | "motor";
+export interface Picture {
+  src: Localized;
+  width: number;
+  height: number;
+  alt: Localized;
+}
 
 export interface Project {
   slug: string;
   name: string;
   category: ProjectCategory;
   status: ProjectStatus;
-  cover: CoverKind;
-  image: { src: string; alt: Localized } | null;
+  /** The deep tone behind captions, dark enough for white text. */
+  deep: string;
+  cover: Picture;
+  gallery: { layout: "phones" | "screens"; note: Localized; items: (Picture & { caption: Localized })[] };
   technologies: string[];
-  githubUrl: string | null;
-  liveUrl: string | null;
+  liveUrl: string;
+  githubUrl: string;
   /** One line for the showcase. */
   summary: Localized;
   /** A paragraph for the project page. */
   description: Localized;
-  /** What the product has to handle, taken from its brief. */
-  scope: Localized<string[]>;
+  /** What the product does today. Every line can be found in its code. */
+  features: Localized<string[]>;
+  /** Facts a visitor can check: a number from the code, then what it counts. */
+  proof: { value: string; label: Localized }[];
 }
 
+/** The same file in every language. */
+const same = (src: string): Localized => ({ en: src, uz: src, ru: src });
+/** One file per language, named "<base>-<locale>.webp". */
+const each = (base: string) => Object.fromEntries(locales.map((l) => [l, `${base}-${l}.webp`])) as Localized;
+
 export const projects: Project[] = [
-  {
-    slug: "mixlingo",
-    name: "MIXLINGO",
-    category: "telegram",
-    status: "details-pending",
-    cover: "chat",
-    image: null,
-    technologies: ["Telegram Bot", "Telegram Mini App"],
-    githubUrl: null,
-    liveUrl: null,
-    summary: {
-      en: "Language learning inside Telegram: a bot and a Mini App that work as one product.",
-      uz: "Telegram ichida til o‘rganish: bot va Mini App bitta mahsulot bo‘lib ishlaydi.",
-      ru: "Изучение языков прямо в Telegram: бот и Mini App работают как один продукт.",
-    },
-    description: {
-      en: "MIXLINGO brings language practice to an app people already open every day. The bot carries the conversation, and the Mini App gives lessons a full interface when a chat window is not enough.",
-      uz: "MIXLINGO til mashqini odamlar har kuni ochadigan ilovaga olib kiradi. Bot suhbatni olib boradi, chat oynasi yetarli bo‘lmaganda esa Mini App darslar uchun to‘liq interfeys beradi.",
-      ru: "MIXLINGO переносит языковую практику в приложение, которое люди и так открывают каждый день. Бот ведёт диалог, а Mini App даёт урокам полноценный интерфейс, когда окна чата уже мало.",
-    },
-    scope: {
-      en: ["Telegram bot", "Mini App interface", "Language practice"],
-      uz: ["Telegram bot", "Mini App interfeysi", "Til mashqlari"],
-      ru: ["Telegram-бот", "Интерфейс Mini App", "Языковая практика"],
-    },
-  },
   {
     slug: "savdochi",
     name: "SAVDOCHI",
     category: "platform",
-    status: "in-development",
-    cover: "ledger",
-    image: null,
-    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "MongoDB", "Mongoose"],
-    githubUrl: null,
-    liveUrl: null,
+    status: "live",
+    deep: "#0a1a4d",
+    cover: {
+      src: each("/projects/savdochi-cover"),
+      width: 1800,
+      height: 1350,
+      alt: {
+        en: "SAVDOCHI: the welcome page, sales analytics and the phone view",
+        uz: "SAVDOCHI: bosh sahifa, savdo analitikasi va telefondagi ko‘rinish",
+        ru: "SAVDOCHI: главная страница, аналитика продаж и вид на телефоне",
+      },
+    },
+    technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "MongoDB", "Mongoose", "Zod", "Capacitor"],
+    liveUrl: "https://savdochi-v2.vercel.app",
+    githubUrl: "https://github.com/Irodaa-web/savdochi-v2",
     summary: {
-      en: "One place to manage sales and stock, from the first order to the last item on the shelf.",
-      uz: "Savdo va omborni bir joydan boshqarish: birinchi buyurtmadan javondagi so‘nggi mahsulotgacha.",
-      ru: "Продажи и склад в одном месте: от первого заказа до последнего товара на полке.",
+      en: "A wholesale platform where suppliers and shops trade directly: catalogue, orders, debts and stock.",
+      uz: "Kompaniya va do‘konlar to‘g‘ridan-to‘g‘ri savdo qiladigan ulgurji platforma: katalog, buyurtma, qarz va ombor.",
+      ru: "Оптовая платформа, где компании и магазины торгуют напрямую: каталог, заказы, долги и склад.",
     },
     description: {
-      en: "SAVDOCHI is a sales and inventory management platform. It connects what was ordered with what is actually in stock, so the numbers a business works from stay in one system.",
-      uz: "SAVDOCHI — savdo va omborni boshqarish platformasi. U buyurtma qilingan narsani omborda bor narsa bilan bog‘laydi, shunda biznes tayanadigan raqamlar bitta tizimda turadi.",
-      ru: "SAVDOCHI — платформа для управления продажами и складом. Она связывает заказанное с тем, что действительно есть в наличии, и держит рабочие цифры бизнеса в одной системе.",
+      en: "On SAVDOCHI a shop does not wait for a sales agent. It finds the supplier, agrees on terms in the chat and places the order. The supplier sees orders, unpaid debts and what its partner shops are running out of.",
+      uz: "SAVDOCHI’da do‘kon agent kelishini kutmaydi: yetkazib beruvchini topadi, shartlarni chatda kelishadi va buyurtma beradi. Kompaniya esa buyurtmalarni, to‘lanmagan qarzlarni va hamkor do‘konlarda nima tugayotganini ko‘rib turadi.",
+      ru: "В SAVDOCHI магазин не ждёт торгового агента: он находит поставщика, договаривается в чате и оформляет заказ. Поставщик видит заказы, неоплаченные долги и то, что заканчивается у магазинов-партнёров.",
     },
-    scope: {
-      en: ["Orders and sales", "Stock tracking", "Business roles"],
-      uz: ["Buyurtma va savdo", "Ombor hisobi", "Biznes rollari"],
-      ru: ["Заказы и продажи", "Учёт остатков", "Роли в бизнесе"],
+    features: {
+      en: ["Catalogue with volume prices", "Orders from cart to delivery", "Debt ledger and payments", "Shop stock and restocking", "Business chat and notifications", "Payme and Click integration", "Sales analytics", "Uzbek, Russian and English"],
+      uz: ["Hajmga qarab narxli katalog", "Savatdan yetkazishgacha buyurtma", "Qarz daftari va to‘lovlar", "Do‘kon ombori va to‘ldirish", "Biznes chat va bildirishnomalar", "Payme va Click integratsiyasi", "Savdo analitikasi", "O‘zbek, rus va ingliz tillari"],
+      ru: ["Каталог с ценами от объёма", "Заказы от корзины до доставки", "Учёт долгов и оплат", "Склад магазина и пополнение", "Деловой чат и уведомления", "Интеграция Payme и Click", "Аналитика продаж", "Узбекский, русский и английский"],
+    },
+    proof: [
+      { value: "106", label: { en: "automated tests pass", uz: "ta avtomatik test o‘tadi", ru: "автотестов проходят" } },
+      { value: "3", label: { en: "interface languages", uz: "ta interfeys tili", ru: "языка интерфейса" } },
+    ],
+    gallery: {
+      layout: "screens",
+      note: {
+        en: "Real screens of the product, opened with its demo accounts. The companies and sums are sample data.",
+        uz: "Mahsulotning haqiqiy ekranlari, demo hisoblar bilan ochilgan. Kompaniyalar va summalar namuna uchun.",
+        ru: "Настоящие экраны продукта, открытые с демо-аккаунтами. Компании и суммы приведены для примера.",
+      },
+      items: [
+        {
+          src: each("/projects/savdochi-analytics"), width: 1600, height: 1000,
+          alt: { en: "SAVDOCHI sales analytics for a supplier", uz: "SAVDOCHI: kompaniya uchun savdo analitikasi", ru: "SAVDOCHI: аналитика продаж для поставщика" },
+          caption: { en: "Supplier: sales, received money and debt", uz: "Kompaniya: savdo, tushum va qarz", ru: "Поставщик: продажи, оплаты и долг" },
+        },
+        {
+          src: each("/projects/savdochi-stock"), width: 1600, height: 1000,
+          alt: { en: "SAVDOCHI shop inventory with items running low", uz: "SAVDOCHI: do‘kon ombori va kam qolgan mahsulotlar", ru: "SAVDOCHI: склад магазина и заканчивающиеся товары" },
+          caption: { en: "Shop: what is running out and how much to order", uz: "Do‘kon: nima tugayapti va qancha buyurtma kerak", ru: "Магазин: что заканчивается и сколько заказать" },
+        },
+        {
+          src: each("/projects/savdochi-orders"), width: 1600, height: 1000,
+          alt: { en: "SAVDOCHI order list with delivery and payment status", uz: "SAVDOCHI: yetkazish va to‘lov holati bilan buyurtmalar", ru: "SAVDOCHI: список заказов со статусом доставки и оплаты" },
+          caption: { en: "Orders with delivery and payment status", uz: "Yetkazish va to‘lov holati ko‘rinib turgan buyurtmalar", ru: "Заказы со статусом доставки и оплаты" },
+        },
+      ],
     },
   },
   {
-    slug: "fuzer",
-    name: "FUZER",
-    category: "commerce",
-    status: "details-pending",
-    cover: "drape",
-    image: null,
-    technologies: [],
-    githubUrl: null,
-    liveUrl: null,
-    summary: {
-      en: "A fashion marketplace where the clothes lead and the interface stays out of the way.",
-      uz: "Moda marketpleysi: kiyim birinchi o‘rinda, interfeys esa xalaqit bermaydi.",
-      ru: "Маркетплейс моды, где на первом плане одежда, а интерфейс не мешает.",
-    },
-    description: {
-      en: "FUZER is a fashion marketplace project. Many products and sellers have to share one catalogue without it turning into noise, and that is the problem its structure is built around.",
-      uz: "FUZER — moda marketpleysi loyihasi. Ko‘plab mahsulot va sotuvchi bitta katalogda tartibni buzmasdan joylashishi kerak, loyiha tuzilishi aynan shu vazifa atrofida qurilgan.",
-      ru: "FUZER — проект маркетплейса одежды. Множеству товаров и продавцов нужно ужиться в одном каталоге, не превращая его в шум. Вокруг этой задачи и строится проект.",
-    },
-    scope: {
-      en: ["Product catalogue", "Marketplace structure", "Fashion presentation"],
-      uz: ["Mahsulotlar katalogi", "Marketpleys tuzilishi", "Moda taqdimoti"],
-      ru: ["Каталог товаров", "Структура маркетплейса", "Подача моды"],
-    },
-  },
-  {
-    slug: "savdox",
-    name: "SAVDOX",
+    slug: "fuzzy-pay",
+    name: "FUZZY PAY",
     category: "telegram",
-    status: "concept",
-    cover: "market",
-    image: null,
-    technologies: ["Telegram"],
-    githubUrl: null,
-    liveUrl: null,
+    status: "published",
+    deep: "#2b0509",
+    cover: {
+      src: same("/projects/fuzzy-pay-cover.webp"),
+      width: 1800,
+      height: 1350,
+      alt: {
+        en: "FUZZY PAY bot: welcome message, price list and payment step",
+        uz: "FUZZY PAY bot: salomlashuv, narxlar ro‘yxati va to‘lov bosqichi",
+        ru: "Бот FUZZY PAY: приветствие, список цен и шаг оплаты",
+      },
+    },
+    technologies: ["Node.js", "Telegraf", "MongoDB", "Mongoose", "Express", "Railway"],
+    liveUrl: "https://t.me/fuzzypay_bot",
+    githubUrl: "https://github.com/talantovking075/FuzzyDonatService",
     summary: {
-      en: "A concept for buying and selling products without ever leaving Telegram.",
-      uz: "Telegram’dan chiqmasdan mahsulot sotish va sotib olish konsepsiyasi.",
-      ru: "Концепция покупки и продажи товаров, не выходя из Telegram.",
+      en: "A whole shop inside one Telegram bot: game top-ups, cart, payment receipts and an admin panel.",
+      uz: "Bitta Telegram bot ichidagi butun do‘kon: o‘yin donatlari, savat, to‘lov cheki va admin panel.",
+      ru: "Целый магазин в одном Telegram-боте: пополнение игр, корзина, чеки оплаты и панель администратора.",
     },
     description: {
-      en: "SAVDOX explores a product marketplace that lives entirely in Telegram, where browsing, asking and ordering happen in the same place as the conversation. It is a concept, not a released product.",
-      uz: "SAVDOX to‘liq Telegram ichida yashaydigan marketpleys g‘oyasini o‘rganadi: ko‘rish, so‘rash va buyurtma berish suhbat bilan bir joyda kechadi. Bu konsepsiya, chiqarilgan mahsulot emas.",
-      ru: "SAVDOX исследует маркетплейс, который целиком живёт в Telegram: просмотр, вопросы и заказ происходят там же, где и разговор. Это концепция, а не выпущенный продукт.",
+      en: "In FUZZY PAY customers pick a top-up, pay by card transfer and send the receipt without leaving Telegram. The admin gets the order with the receipt, checks the money and moves the order forward from the same chat.",
+      uz: "FUZZY PAY’da mijoz donatni tanlaydi, kartaga pul o‘tkazadi va chekni yuboradi, bularning hammasi Telegram ichida. Admin buyurtmani chek bilan birga oladi, pul tushganini tekshiradi va buyurtmani shu chatning o‘zida yuritadi.",
+      ru: "В FUZZY PAY клиент выбирает пополнение, переводит деньги на карту и отправляет чек, не выходя из Telegram. Администратор получает заказ вместе с чеком, проверяет оплату и ведёт заказ в том же чате.",
     },
-    scope: {
-      en: ["Product listings", "Telegram-first flow", "Buyer and seller contact"],
-      uz: ["Mahsulot e’lonlari", "Telegram’ga mos jarayon", "Xaridor va sotuvchi aloqasi"],
-      ru: ["Карточки товаров", "Сценарий внутри Telegram", "Связь покупателя и продавца"],
+    features: {
+      en: ["Catalogue of games and digital goods", "Cart with several products", "Payment receipts checked by the admin", "Order status and history", "Encrypted, short-lived login data", "Admin panel with statistics", "Broadcasts to customers"],
+      uz: ["O‘yinlar va raqamli mahsulotlar katalogi", "Bir nechta mahsulotli savat", "Admin tekshiradigan to‘lov cheklari", "Buyurtma holati va tarixi", "Shifrlangan, qisqa muddat saqlanadigan login ma’lumotlari", "Statistikali admin panel", "Mijozlarga xabar tarqatish"],
+      ru: ["Каталог игр и цифровых товаров", "Корзина на несколько товаров", "Чеки, которые проверяет администратор", "Статус и история заказов", "Зашифрованные данные входа с коротким сроком хранения", "Панель администратора со статистикой", "Рассылки клиентам"],
     },
-  },
-  {
-    slug: "velloura",
-    name: "VELLOURA",
-    category: "commerce",
-    status: "details-pending",
-    cover: "stride",
-    image: null,
-    technologies: [],
-    githubUrl: null,
-    liveUrl: null,
-    summary: {
-      en: "A fashion and footwear storefront with the pace of a lookbook.",
-      uz: "Lukbuk kabi o‘qiladigan moda va poyabzal do‘koni.",
-      ru: "Витрина одежды и обуви, которая листается как лукбук.",
-    },
-    description: {
-      en: "VELLOURA is a storefront for fashion and footwear. It treats a single brand’s range as something to look through first and shop from second.",
-      uz: "VELLOURA — moda va poyabzal uchun onlayn vitrina. Bitta brend assortimentini avval tomosha qilinadigan, keyin xarid qilinadigan narsa sifatida ko‘rsatadi.",
-      ru: "VELLOURA — витрина одежды и обуви. Ассортимент одного бренда здесь сначала хочется рассмотреть, а уже потом купить.",
-    },
-    scope: {
-      en: ["Storefront", "Footwear collection", "Product presentation"],
-      uz: ["Onlayn vitrina", "Poyabzal kolleksiyasi", "Mahsulot taqdimoti"],
-      ru: ["Онлайн-витрина", "Коллекция обуви", "Подача товара"],
-    },
-  },
-  {
-    slug: "imagehub",
-    name: "IMAGEHUB",
-    category: "platform",
-    status: "details-pending",
-    cover: "gallery",
-    image: null,
-    technologies: [],
-    githubUrl: null,
-    liveUrl: null,
-    summary: {
-      en: "A full-stack app for uploading images and keeping them organised.",
-      uz: "Rasmlarni yuklash va tartibda saqlash uchun full-stack ilova.",
-      ru: "Full-stack приложение для загрузки и упорядочивания изображений.",
-    },
-    description: {
-      en: "IMAGEHUB covers the whole path of an image: choosing the file, sending it to the server, storing it, and finding it again later. It is a compact exercise in connecting an interface to a real backend.",
-      uz: "IMAGEHUB rasmning butun yo‘lini qamrab oladi: faylni tanlash, serverga yuborish, saqlash va keyin qayta topish. Interfeysni haqiqiy backend bilan bog‘lashga oid ixcham loyiha.",
-      ru: "IMAGEHUB охватывает весь путь изображения: выбор файла, отправка на сервер, хранение и поиск. Компактная работа о том, как связать интерфейс с настоящим бэкендом.",
-    },
-    scope: {
-      en: ["Image upload", "File management", "Frontend and backend"],
-      uz: ["Rasm yuklash", "Fayllarni boshqarish", "Frontend va backend"],
-      ru: ["Загрузка изображений", "Управление файлами", "Фронтенд и бэкенд"],
-    },
-  },
-  {
-    slug: "l1-motors",
-    name: "L1 MOTORS",
-    category: "website",
-    status: "details-pending",
-    cover: "motor",
-    image: null,
-    technologies: [],
-    githubUrl: null,
-    liveUrl: null,
-    summary: {
-      en: "An automotive website built around the car, not around the menu.",
-      uz: "Markazida menyu emas, avtomobil turadigan avto veb-sayt.",
-      ru: "Автомобильный сайт, в центре которого машина, а не меню.",
-    },
-    description: {
-      en: "L1 MOTORS is an automotive website project. The visual side has to carry most of the weight, so the work is about composition, image rhythm and a page that still loads quickly.",
-      uz: "L1 MOTORS — avtomobil mavzusidagi veb-sayt loyihasi. Bu yerda asosiy yukni vizual qism ko‘taradi, shuning uchun ish kompozitsiya, tasvirlar ritmi va tez yuklanadigan sahifa haqida.",
-      ru: "L1 MOTORS — проект автомобильного сайта. Основную нагрузку несёт визуальная часть, поэтому работа здесь о композиции, ритме изображений и странице, которая остаётся быстрой.",
-    },
-    scope: {
-      en: ["Automotive website", "Visual presentation", "Responsive layout"],
-      uz: ["Avto veb-sayt", "Vizual taqdimot", "Moslashuvchan dizayn"],
-      ru: ["Автомобильный сайт", "Визуальная подача", "Адаптивная вёрстка"],
+    proof: [
+      { value: "53", label: { en: "automated tests pass", uz: "ta avtomatik test o‘tadi", ru: "автотеста проходят" } },
+      { value: "7", label: { en: "product categories", uz: "ta mahsulot toifasi", ru: "категорий товаров" } },
+    ],
+    gallery: {
+      layout: "phones",
+      note: {
+        en: "The bot’s own messages from a test order, set in this site’s style. The bot speaks Uzbek; the card and customer are samples.",
+        uz: "Sinov buyurtmasida botning o‘zi yuborgan xabarlar, shu sayt uslubida ko‘rsatilgan. Karta va mijoz namuna uchun.",
+        ru: "Сообщения самого бота из тестового заказа, оформленные в стиле этого сайта. Бот работает на узбекском; карта и клиент приведены для примера.",
+      },
+      items: [
+        {
+          src: same("/projects/fuzzy-pay-start.webp"), width: 800, height: 2060,
+          alt: { en: "FUZZY PAY welcome message and main menu", uz: "FUZZY PAY salomlashuvi va asosiy menyu", ru: "Приветствие и главное меню FUZZY PAY" },
+          caption: { en: "Welcome and menu", uz: "Salomlashuv va menyu", ru: "Приветствие и меню" },
+        },
+        {
+          src: same("/projects/fuzzy-pay-catalog.webp"), width: 800, height: 1504,
+          alt: { en: "FUZZY PAY price list for PUBG Mobile UC", uz: "FUZZY PAY: PUBG Mobile UC narxlari", ru: "FUZZY PAY: цены на UC для PUBG Mobile" },
+          caption: { en: "Price list", uz: "Narxlar ro‘yxati", ru: "Список цен" },
+        },
+        {
+          src: same("/projects/fuzzy-pay-payment.webp"), width: 800, height: 1092,
+          alt: { en: "FUZZY PAY payment instructions for a new order", uz: "FUZZY PAY: yangi buyurtma uchun to‘lov yo‘riqnomasi", ru: "FUZZY PAY: инструкция по оплате нового заказа" },
+          caption: { en: "Payment step", uz: "To‘lov bosqichi", ru: "Шаг оплаты" },
+        },
+        {
+          src: same("/projects/fuzzy-pay-admin.webp"), width: 800, height: 1498,
+          alt: { en: "FUZZY PAY order message for the admin", uz: "FUZZY PAY: adminga kelgan buyurtma xabari", ru: "FUZZY PAY: сообщение о заказе для администратора" },
+          caption: { en: "What the admin sees", uz: "Admin ko‘radigan xabar", ru: "Что видит администратор" },
+        },
+      ],
     },
   },
 ];

@@ -66,9 +66,8 @@ Until both values are set, the form tells visitors it is not connected and offer
 
 **Add a GitHub link:** set `githubUsername` in `src/config/site.ts`. It appears everywhere.
 
-**Publish a project:** in `src/data/projects.ts` set `status`, `technologies`, `githubUrl` and `liveUrl`. Buttons
-appear only for links that exist. To use a real screenshot, put it in `public/projects/` and set
-`image: { src: "/projects/name.webp", alt: { en, uz, ru } }`. It replaces the illustrated cover.
+**Add a project:** copy an entry in `src/data/projects.ts`, put its pictures in `public/projects/` and fill in the links,
+features and proof. Only state what the product really does, and say when a picture shows sample data.
 
 TypeScript reports an error if a translation is missing, so no language can fall behind.
 
@@ -81,7 +80,6 @@ src/
     api/inquiry/  POST endpoint for the form
   sections/       page sections, mostly server components
   components/     reusable and interactive parts
-    covers/       illustrated project covers
     three/        the 3D "1", loaded on demand
   config/         personal and contact information
   data/           projects, services, skills

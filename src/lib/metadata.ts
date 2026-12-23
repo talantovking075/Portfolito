@@ -4,7 +4,7 @@ import { defaultLocale, locales, ogLocales, type Locale } from "@/i18n/config";
 
 interface PageMeta {
   locale: Locale;
-  /** Path after the locale, for example "/projects/mixlingo". */
+  /** Path after the locale, for example "/projects/savdochi". */
   path: string;
   title: string;
   description: string;

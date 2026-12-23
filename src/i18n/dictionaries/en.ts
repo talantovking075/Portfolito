@@ -16,12 +16,12 @@ export interface Dictionary {
   };
   skills: { title: string; lead: string };
   projects: {
-    title: string; lead: string; all: string; filterLabel: string; view: string; empty: string;
+    title: string; lead: string; view: string;
     categories: Record<ProjectCategory, string>;
     statuses: Record<ProjectStatus, string>;
-    coverNote: string; code: string; live: string; category: string; status: string; stack: string; scope: string;
-    links: string; stackPending: string; linksPending: string; statusPendingNote: string; back: string; next: string;
-    similar: string; coverAlt: string;
+    open: Record<ProjectCategory, string>;
+    code: string; category: string; status: string; stack: string; features: string; gallery: string; proof: string;
+    back: string; next: string; similar: string;
   };
   services: { title: string; lead: string; includes: string; solves: string; receives: string };
   invite: { title: string; body: string; ctaForm: string; ctaTelegram: string; processTitle: string; steps: { title: string; body: string }[] };
@@ -104,33 +104,21 @@ export const en: Dictionary = {
   },
   projects: {
     title: "Selected projects",
-    lead: "Marketplaces, bots and platforms. Each one says plainly what state it is in.",
-    all: "All",
-    filterLabel: "Filter projects by category",
+    lead: "Two working products. Open them, read their code, or look at the screens first.",
     view: "View Project",
-    empty: "Nothing in this category yet.",
-    categories: { telegram: "Telegram", commerce: "Commerce", platform: "Platforms", website: "Websites" },
-    statuses: {
-      completed: "Completed",
-      "in-development": "In development",
-      concept: "Concept",
-      "details-pending": "Details coming",
-    },
-    coverNote: "Cover artwork, not a product screenshot.",
+    categories: { telegram: "Telegram bot", platform: "Web platform" },
+    statuses: { live: "Live", published: "Open in Telegram" },
+    open: { telegram: "Open the bot", platform: "Open the site" },
     code: "View code on GitHub",
-    live: "Open live site",
     category: "Category",
     status: "Status",
     stack: "Technologies",
-    scope: "Scope",
-    links: "Links",
-    stackPending: "To be published with the project details.",
-    linksPending: "No public link yet. Ask me about it directly.",
-    statusPendingNote: "A full write-up of this project is still being prepared.",
+    features: "What it does",
+    gallery: "Inside the product",
+    proof: "See for yourself",
     back: "All projects",
     next: "Next project",
     similar: "Discuss a similar project",
-    coverAlt: "Abstract cover artwork for {name}",
   },
   services: {
     title: "What I can build for you",

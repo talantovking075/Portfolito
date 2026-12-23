@@ -10,7 +10,7 @@ export function ScrollLine({ words }: { words: string[] }) {
     <div ref={ref} className="scroll-line overflow-hidden py-8" aria-hidden="true">
       <div className="display flex w-max gap-[0.3em] text-[clamp(5rem,15vw,15rem)] leading-[0.8]">
         {words.map((word, i) => (
-          <span key={word} className={i % 2 ? "outline-type" : undefined}>
+          <span key={i} className={i % 2 ? "outline-type" : undefined}>
             {word}
           </span>
         ))}
